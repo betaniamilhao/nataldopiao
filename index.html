@@ -3120,9 +3120,10 @@ async function girarPiao(){if(piaoOcupado)return;prepararSomPiao();piaoOcupado=t
 .piao-confete{position:fixed;top:-20px;width:10px;height:17px;z-index:100001;pointer-events:none;animation:confeteCai 3.4s linear forwards}@keyframes confeteCai{to{transform:translateY(110vh) rotate(900deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.piao-cubo{animation:none}.piao-confete{animation-duration:.01s}}
 </style><script>
-let somPiaoCtx=null,somPiaoTimer=null;
-function tocarSomPiao(){try{if(window.piaoSomAtivo===false)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;somPiaoCtx=somPiaoCtx||new AC();somPiaoCtx.resume();let n=0;somPiaoTimer=setInterval(()=>{let osc=somPiaoCtx.createOscillator(),gain=somPiaoCtx.createGain();osc.type='triangle';osc.frequency.value=620+(n++%5)*80;gain.gain.setValueAtTime(.045,somPiaoCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,somPiaoCtx.currentTime+.08);osc.connect(gain);gain.connect(somPiaoCtx.destination);osc.start();osc.stop(somPiaoCtx.currentTime+.09)},115)}catch(e){}}
-function pararSomPiao(){if(somPiaoTimer){clearInterval(somPiaoTimer);somPiaoTimer=null}}
+let somPiaoAudio=null;
+function prepararSomPiao(){if(!somPiaoAudio){somPiaoAudio=new Audio('media/roda-roda-roleta.mp3');somPiaoAudio.preload='auto';somPiaoAudio.volume=.8;}}
+function tocarSomPiao(){try{if(window.piaoSomAtivo===false)return;prepararSomPiao();somPiaoAudio.pause();somPiaoAudio.currentTime=0;somPiaoAudio.play().catch(()=>{});}catch(e){}}
+function pararSomPiao(){if(somPiaoAudio){somPiaoAudio.pause();somPiaoAudio.currentTime=0;}}
 function celebrarPiao(){for(let i=0;i<65;i++){let c=document.createElement('span');c.className='piao-confete';c.style.left=Math.random()*100+'vw';c.style.background=['#ffd24f','#21d779','#fff','#467eff'][i%4];c.style.animationDelay=Math.random()*.8+'s';document.body.append(c);setTimeout(()=>c.remove(),4400)}}
 </script><footer class="sbt-legal-footer" id="sbtRodape"><div class="sbt-footer-inner"><div class="sbt-footer-logo"><span>sbt</span> PRÊMIOS</div><h3>Informações da promoção</h3><p>Antes de adquirir títulos, consulte o regulamento oficial, os dados da empresa responsável, a modalidade da promoção, os critérios de apuração e os canais de atendimento.</p><div class="sbt-footer-links"><button type="button" onclick="abrirDetalhesPiao('condicoes')">Condições gerais</button><button type="button" onclick="abrirDetalhesPiao('descricao')">Como participar</button><button type="button" onclick="abrirDetalhesPiao('premiacoes')">Premiações</button></div><p class="sbt-footer-disclaimer">Este projeto utiliza elementos visuais de referência. Marcas, certificações, CNPJ, autorizações e instituições de terceiros não representam vínculo ou aprovação desta operação.</p></div></footer><script id="sbt-app-navigation-final">(function(){let detailsOpen=false;let previousY=0;const page=()=>document.getElementById('sbtDetalhes');function show(section){if(detailsOpen)return;previousY=window.scrollY;detailsOpen=true;document.body.classList.add('sbt-detail-open');page().hidden=false;window.scrollTo(0,0);if(section){const i={descricao:0,instantaneas:1,premiacoes:2,condicoes:3}[section];if(i!==undefined){const d=page().querySelectorAll('details')[i];d.open=true;}}history.pushState({sbtInternalDetails:true},'','#detalhes');}function hide(fromHistory){if(!detailsOpen)return;detailsOpen=false;page().hidden=true;document.body.classList.remove('sbt-detail-open');window.scrollTo(0,previousY);if(!fromHistory&&history.state&&history.state.sbtInternalDetails)history.back();}window.abrirDetalhesPiao=show;window.fecharDetalhesPiao=()=>hide(false);window.mudarPremios=function(btn,kind){btn.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===btn));document.getElementById('sbtPremiosGrid').innerHTML='<p>'+ (kind==='disponiveis'?'Os prêmios disponíveis serão mostrados quando o sistema fornecer dados confirmados.':'Os prêmios encontrados serão mostrados quando houver resultados oficialmente confirmados.')+'</p>';};window.addEventListener('popstate',()=>{if(detailsOpen)hide(true)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&detailsOpen)hide(false)});})();</script><script id="sbt-live-winners-script">
 (()=>{const track=document.getElementById('sbtResultsTrack');if(!track)return;const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});function node(tag,cls,txt){const el=document.createElement(tag);el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
@@ -3333,8 +3334,46 @@ function atualizarPrazoPixV10(data){
 </style>
 <script id="wheel-sound-v15">
 window.piaoSomAtivo=true;
-function prepararSomPiao(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;somPiaoCtx=somPiaoCtx||new AC();if(somPiaoCtx.state==='suspended')somPiaoCtx.resume()}catch(e){}}
+
 function alternarSomPiao(btn){window.piaoSomAtivo=!window.piaoSomAtivo;btn.setAttribute('aria-pressed',String(window.piaoSomAtivo));btn.textContent=window.piaoSomAtivo?'◖))':'◖×';if(!window.piaoSomAtivo)pararSomPiao();else prepararSomPiao()}
 </script>
+<style id="responsive-app-desktop-fix">
+/* A navegação móvel continua em tela cheia; no desktop, vira painel centralizado. */
+html.app-checkout-locked,html.app-checkout-locked body{overflow:hidden!important;overscroll-behavior:none!important}
+#modalPagamento .modal-conteudo{overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch}
+@media(min-width:769px){
+ #modalPagamento{background:rgba(12,22,43,.72)!important;padding:28px!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+ #modalPagamento .modal-conteudo{width:min(100%,760px)!important;max-width:760px!important;height:min(850px,calc(100dvh - 56px))!important;max-height:calc(100dvh - 56px)!important;border-radius:18px!important;box-shadow:0 24px 70px #0005!important;position:relative!important}
+ #modalPagamento .modal-body{max-width:720px!important}
+ #modalPagamento .etapa{min-height:100%!important}
+ #modalPagamento .modal-conteudo .btn-fechar-modal{position:sticky!important;top:8px!important;right:12px!important;float:right!important;z-index:99!important}
+}
+@media(max-width:768px){#modalPagamento{padding:0!important;background:#fff!important}#modalPagamento .modal-conteudo{height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:100%!important;border-radius:0!important}}
+</style>
+<script id="checkout-background-scroll-lock">(function(){
+ const modal=document.getElementById('modalPagamento');if(!modal)return;
+ const sync=()=>{const open=getComputedStyle(modal).display!=='none';document.documentElement.classList.toggle('app-checkout-locked',open);};
+ new MutationObserver(sync).observe(modal,{attributes:true,attributeFilter:['style','class']});
+ document.addEventListener('DOMContentLoaded',sync);sync();
+})();</script>
+<style id="responsive-app-desktop-fix">
+/* A navegação móvel continua em tela cheia; no desktop, vira painel centralizado. */
+html.app-checkout-locked,html.app-checkout-locked body{overflow:hidden!important;overscroll-behavior:none!important}
+#modalPagamento .modal-conteudo{overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch}
+@media(min-width:769px){
+ #modalPagamento{background:rgba(12,22,43,.72)!important;padding:28px!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important}
+ #modalPagamento .modal-conteudo{width:min(100%,760px)!important;max-width:760px!important;height:min(850px,calc(100dvh - 56px))!important;max-height:calc(100dvh - 56px)!important;border-radius:18px!important;box-shadow:0 24px 70px #0005!important;position:relative!important}
+ #modalPagamento .modal-body{max-width:720px!important}
+ #modalPagamento .etapa{min-height:100%!important}
+ #modalPagamento .modal-conteudo .btn-fechar-modal{position:sticky!important;top:8px!important;right:12px!important;float:right!important;z-index:99!important}
+}
+@media(max-width:768px){#modalPagamento{padding:0!important;background:#fff!important}#modalPagamento .modal-conteudo{height:100dvh!important;max-height:100dvh!important;width:100%!important;max-width:100%!important;border-radius:0!important}}
+</style>
+<script id="checkout-background-scroll-lock">(function(){
+ const modal=document.getElementById('modalPagamento');if(!modal)return;
+ const sync=()=>{const open=getComputedStyle(modal).display!=='none';document.documentElement.classList.toggle('app-checkout-locked',open);};
+ new MutationObserver(sync).observe(modal,{attributes:true,attributeFilter:['style','class']});
+ document.addEventListener('DOMContentLoaded',sync);sync();
+})();</script>
 </body>
 </html>
